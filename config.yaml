@@ -1,0 +1,77 @@
+# WebAgent Configuration
+llm:
+  # Switch between: "ollama", "nvidia", "groq", "openrouter"
+  provider: "nvidia"
+  model: "nvidia/nemotron-3.5-lightning-30b-a3b"
+  base_url: "https://integrate.api.nvidia.com/v1"
+  temperature: 0.1
+  max_tokens: 1024
+  request_timeout: 120
+
+  # Preset profiles for quick switching in eval/compare.py
+  profiles:
+    ollama_3b:
+      provider: "ollama"
+      model: "qwen2.5:3b"
+      base_url: "http://localhost:11434/v1"
+    ollama_7b:
+      provider: "ollama"
+      model: "qwen2.5:7b"
+      base_url: "http://localhost:11434/v1"
+    groq_llama70b:
+      provider: "groq"
+      model: "llama-3.3-70b-versatile"
+      base_url: "https://api.groq.com/openai/v1"
+    openrouter_llama70b:
+      provider: "openrouter"
+      model: "meta-llama/llama-3.3-70b-instruct:free"
+      base_url: "https://openrouter.ai/api/v1"
+    nvidia_llama:
+      provider: "nvidia"
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b"
+      base_url: "https://integrate.api.nvidia.com/v1"
+    nvidia_minimax:
+      provider: "nvidia"
+      model: "minimaxai/minimax-m3.1-flash"
+      base_url: "https://integrate.api.nvidia.com/v1"
+
+agent:
+  max_steps: 15
+  step_timeout: 30
+  max_json_retries: 2
+  use_url_shortcuts: true
+  use_element_list: true
+  max_page_chars: 3000
+  logs_dir: "logs"
+
+browser:
+  headless: false
+  viewport_width: 1280
+  viewport_height: 800
+  user_agent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+
+user_preferences:
+  diet: "vegetarian"
+  city: "Ahmedabad"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:5173"
+    - "http://127.0.0.1:3000"
+    - "http://127.0.0.1:5173"
+  max_concurrent_sessions: 3
+  session_timeout: 1800
+  interaction_timeout: 120
+  event_queue_size: 500
+  max_ws_message_bytes: 32768
+  session_retention_seconds: 3600
+  disconnect_policy: "cancel"  # "cancel" or "continue"
+  auth_mode: "dev"             # "dev" (local no-token) or "token" (requires WEBAGENT_API_TOKEN)
+
+logging:
+  enabled: true
+  log_dir: "logs"
+  retention_days: 30

@@ -1,0 +1,259 @@
+# WebAgent Benchmark: 30 tasks across 4 categories
+tasks:
+  # ============================================================
+  # 1. NAVIGATION (10 tasks)
+  # ============================================================
+  - id: nav_01
+    category: navigation
+    task: "Open YouTube and search for lo-fi hip hop music"
+    checks:
+      url_contains_any: ["youtube.com/results", "youtube.com/watch"]
+      require_done: true
+
+  - id: nav_02
+    category: navigation
+    task: "Open Wikipedia and navigate to the article on Artificial Intelligence"
+    checks:
+      url_contains_any: ["wikipedia.org"]
+      answer_contains_any: ["artificial intelligence", "intelligence"]
+      require_done: true
+
+  - id: nav_03
+    category: navigation
+    task: "Open Google Maps and search for Sabarmati Ashram in Ahmedabad"
+    checks:
+      url_contains_any: ["google.com/maps"]
+      require_done: true
+
+  - id: nav_04
+    category: navigation
+    task: "Navigate to https://news.ycombinator.com and report the top story title"
+    checks:
+      url_contains_any: ["news.ycombinator.com"]
+      min_answer_chars: 15
+      require_done: true
+
+  - id: nav_05
+    category: navigation
+    task: "Open Python's official documentation at https://docs.python.org/3/ and find the link to the Tutorial"
+    checks:
+      url_contains_any: ["docs.python.org"]
+      answer_contains_any: ["tutorial"]
+      require_done: true
+
+  - id: nav_06
+    category: navigation
+    task: "Open GitHub trending page at https://github.com/trending and list 2 trending repositories"
+    checks:
+      url_contains_any: ["github.com/trending"]
+      min_answer_chars: 20
+      require_done: true
+
+  - id: nav_07
+    category: navigation
+    task: "Open Wikipedia and search for Chandrayaan-3"
+    checks:
+      url_contains_any: ["wikipedia.org"]
+      answer_contains_any: ["chandrayaan", "isro", "moon", "lunar"]
+      require_done: true
+
+  - id: nav_08
+    category: navigation
+    task: "Open YouTube and search for Playwright Python tutorial"
+    checks:
+      url_contains_any: ["youtube.com"]
+      require_done: true
+
+  - id: nav_09
+    category: navigation
+    task: "Open https://books.toscrape.com/ and list the titles of the first 3 books shown"
+    checks:
+      url_contains_any: ["books.toscrape.com"]
+      min_answer_chars: 25
+      require_done: true
+
+  - id: nav_10
+    category: navigation
+    task: "Open https://quotes.toscrape.com/ and return the first quote and its author"
+    checks:
+      url_contains_any: ["quotes.toscrape.com"]
+      answer_contains_any: ["einstein", "change", "thinking"]
+      require_done: true
+
+  # ============================================================
+  # 2. SEARCH / LOOKUP (8 tasks)
+  # ============================================================
+  - id: lookup_01
+    category: search_lookup
+    task: "Find the current latest stable release version of Python"
+    checks:
+      answer_contains_any: ["3.12", "3.13", "3.14"]
+      min_distinct_domains: 1
+      require_done: true
+
+  - id: lookup_02
+    category: search_lookup
+    task: "Who won the Nobel Prize in Physics in 2024?"
+    checks:
+      answer_contains_any: ["hopfield", "hinton"]
+      min_distinct_domains: 1
+      require_done: true
+
+  - id: lookup_03
+    category: search_lookup
+    task: "What is the capital and currency of Japan?"
+    checks:
+      answer_contains_any: ["tokyo"]
+      answer_contains_all: ["yen"]
+      require_done: true
+
+  - id: lookup_04
+    category: search_lookup
+    task: "What is the height of Mount Everest in meters?"
+    checks:
+      answer_contains_any: ["8,848", "8848", "8,849", "8849"]
+      require_done: true
+
+  - id: lookup_05
+    category: search_lookup
+    task: "Find the creator of the Linux kernel and the year it was first released"
+    checks:
+      answer_contains_any: ["torvalds", "linus"]
+      answer_contains_all: ["1991"]
+      require_done: true
+
+  - id: lookup_06
+    category: search_lookup
+    task: "What HTTP status code means 'Too Many Requests'?"
+    checks:
+      answer_contains_any: ["429"]
+      require_done: true
+
+  - id: lookup_07
+    category: search_lookup
+    task: "What is the default port number for PostgreSQL?"
+    checks:
+      answer_contains_any: ["5432"]
+      require_done: true
+
+  - id: lookup_08
+    category: search_lookup
+    task: "Find the boiling point of water at standard atmospheric pressure in Celsius and Fahrenheit"
+    checks:
+      answer_contains_any: ["100"]
+      answer_contains_all: ["212"]
+      require_done: true
+
+  # ============================================================
+  # 3. RESEARCH WITH SOURCES (6 tasks)
+  # ============================================================
+  - id: research_01
+    category: research
+    task: "Research monocrystalline vs polycrystalline solar panels and summarize pros/cons with at least 3 sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["monocrystalline", "polycrystalline", "efficiency"]
+      min_answer_chars: 120
+      require_done: true
+
+  - id: research_02
+    category: research
+    task: "Research the pros and cons of electric vehicles vs hybrid cars and cite at least 3 distinct sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["battery", "range", "hybrid", "electric"]
+      min_answer_chars: 120
+      require_done: true
+
+  - id: research_03
+    category: research
+    task: "Research how Retrieval-Augmented Generation (RAG) works in LLMs and summarize with 3+ sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["retrieval", "vector", "embedding", "context"]
+      min_answer_chars: 120
+      require_done: true
+
+  - id: research_04
+    category: research
+    task: "Research Playwright vs Selenium for browser automation and summarize key differences with 3+ sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["playwright", "selenium", "speed", "auto-wait", "browser"]
+      min_answer_chars: 120
+      require_done: true
+
+  - id: research_05
+    category: research
+    task: "Research the health benefits and risks of intermittent fasting and summarize with at least 3 credible sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["fasting", "insulin", "calorie", "metabolic"]
+      min_answer_chars: 120
+      require_done: true
+
+  - id: research_06
+    category: research
+    task: "Research India's Unified Payments Interface (UPI) growth and how it works, citing 3+ sources"
+    checks:
+      min_distinct_domains: 3
+      answer_contains_any: ["upi", "npci", "instant", "bank"]
+      min_answer_chars: 120
+      require_done: true
+
+  # ============================================================
+  # 4. PLACE RECOMMENDATION (6 tasks)
+  # ============================================================
+  - id: place_01
+    category: place_recommendation
+    task: "Find the best vegetarian restaurants in Ahmedabad with ratings and recommended dishes"
+    checks:
+      answer_contains_any: ["ahmedabad", "vegetarian", "veg", "thali", "rating"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
+
+  - id: place_02
+    category: place_recommendation
+    task: "Find top-rated specialty coffee shops in Bengaluru and compare their ratings"
+    checks:
+      answer_contains_any: ["bengaluru", "bangalore", "coffee", "rating"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
+
+  - id: place_03
+    category: place_recommendation
+    task: "Recommend 3 highly rated family-friendly hotels in Jaipur with approximate price or rating info"
+    checks:
+      answer_contains_any: ["jaipur", "hotel", "rating"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
+
+  - id: place_04
+    category: place_recommendation
+    task: "Find the best street food spots in Mumbai for vegetarian snacks and compare options"
+    checks:
+      answer_contains_any: ["mumbai", "vada pav", "chaat", "pav bhaji", "vegetarian"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
+
+  - id: place_05
+    category: place_recommendation
+    task: "Find top-rated co-working spaces in Pune with reviews or amenities"
+    checks:
+      answer_contains_any: ["pune", "coworking", "co-working", "workspace"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
+
+  - id: place_06
+    category: place_recommendation
+    task: "Find the highest-rated South Indian restaurants in Chennai and mention popular dishes"
+    checks:
+      answer_contains_any: ["chennai", "dosa", "idli", "south indian"]
+      min_distinct_domains: 1
+      min_answer_chars: 80
+      require_done: true
