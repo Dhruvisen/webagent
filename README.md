@@ -1,6 +1,6 @@
 # WebAgent
 
-**WebAgent** is an autonomous browser automation platform powered by AI agents. Given a natural-language instruction (e.g., *"research solar panels and summarize with sources"* or *"find the best vegetarian restaurant in Ahmedabad"*), it launches a Chromium browser via Playwright and runs an **Observe → Think → Safety Check → Act** loop until the task is complete:
+**WebAgent** is an autonomous browser automation platform powered by AI agents. Given a natural-language instruction (e.g., *"research the latest AI agent frameworks and summarize with sources"* or *"compare open-source LLMs for coding and cite benchmarks"*), it launches a Chromium browser via Playwright and runs an **Observe → Think → Safety Check → Act** loop until the task is complete:
 
 - **Observe**: Extracts the current URL, title, ~3000 chars of sanitized page text, and numbered interactive elements (no vision model required).
 - **Think**: Sends the observation to an OpenAI-compatible LLM (NVIDIA NIM, local Ollama, Groq, or OpenRouter) to choose one strict-JSON action (`search_web`, `open_url`, `click`, `type`, `scroll`, `go_back`, `ask_user`, or `done`).
@@ -57,5 +57,5 @@ npm run dev
 
 ### 3. CLI Mode (Optional)
 ```bash
-uv run main.py --task "research solar panels and summarize with sources"
+uv run main.py --task "research the latest AI agent frameworks and summarize with sources"
 ```

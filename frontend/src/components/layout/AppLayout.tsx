@@ -36,7 +36,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           actions={actions}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto ambient-header p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

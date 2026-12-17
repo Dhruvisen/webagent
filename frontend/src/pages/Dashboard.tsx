@@ -1,15 +1,17 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Activity,
   AlertCircle,
   CheckCircle2,
   Clock,
-  Coins,
   Layers,
+  Play,
+  Sparkles,
 } from "lucide-react";
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -28,10 +30,24 @@ import { useSessionStore } from "@/stores/session.store";
 import { formatDurationMs, formatNumber } from "@/utils/format";
 
 export const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { data: health } = useBackendHealth();
   const { data: runsData, isLoading, isError, error, refetch } = useRunHistory({ limit: 50 });
   const sessionsMap = useSessionStore((s) => s.sessions);
-  const { cancelSession } = useAgentSocket();
+  const activeSessionId = useSessionStore((s) => s.activeSessionId);
+  const { startTask, cancelSession } = useAgentSocket();
+
+  const [quickTask, setQuickTask] = useState("");
+  const [launching, setLaunching] = useState(false);
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const [awaitingNav, setAwaitingNav] = useState(false);
+
+  useEffect(() => {
+    if (awaitingNav && activeSessionId) {
+      setAwaitingNav(false);
+      navigate(`/sessions/${activeSessionId}`);
+    }
+  }, [awaitingNav, activeSessionId, navigate]);
 
   const liveSessions = useMemo(() => Object.values(sessionsMap), [sessionsMap]);
   const runs = runsData?.items ?? [];
@@ -42,8 +58,8 @@ export const Dashboard: React.FC = () => {
     const failed = runs.filter((r) => !r.success && r.status !== "CANCELLED").length;
     const avgLatency =
       runs.length > 0 ? runs.reduce((acc, r) => acc + r.total_latency_ms, 0) / runs.length : 0;
-    const totalTokens = runs.reduce((acc, r) => acc + r.total_tokens, 0);
-    return { total, passed, failed, avgLatency, totalTokens };
+    const successRate = runs.length > 0 ? Math.round((passed / runs.length) * 100) : 0;
+    return { total, passed, failed, avgLatency, successRate };
   }, [runs, runsData?.total]);
 
   const activityData = useMemo(() => {
@@ -57,53 +73,108 @@ export const Dashboard: React.FC = () => {
     return Object.values(buckets).sort((a, b) => a.date.localeCompare(b.date));
   }, [runs]);
 
+  const handleQuickRun = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = quickTask.trim();
+    if (!cleaned) return;
+    setLaunchError(null);
+    setLaunching(true);
+    setAwaitingNav(true);
+    try {
+      await startTask({ task: cleaned, headless: health?.headless ?? false });
+    } catch (err) {
+      setAwaitingNav(false);
+      setLaunching(false);
+      setLaunchError((err as Error).message || "Could not connect to WebAgent.");
+    }
+  };
+
   return (
     <AppLayout
       title="Agent Control Center"
       subtitle="Monitor, manage and orchestrate your browser automation agents."
     >
       <div className="max-w-7xl mx-auto space-y-6">
+        {/* Quick Launch Command Bar */}
+        <form onSubmit={handleQuickRun} className="surface-card rounded-xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="flex items-center gap-2.5 flex-1 px-3 py-1.5">
+            <Sparkles className="h-4 w-4 text-accent shrink-0" />
+            <input
+              value={quickTask}
+              onChange={(e) => setQuickTask(e.target.value)}
+              placeholder="Ask WebAgent to browse, research, or extract anything..."
+              className="w-full bg-transparent text-sm text-textPrimary placeholder:text-textSecondary/70 focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={launching || !quickTask.trim()}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-accent hover:bg-accent/90 disabled:opacity-50 text-white shadow-[0_1px_12px_rgba(124,107,255,0.3)] transition-all shrink-0"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {launching ? "Starting..." : "Run Agent"}
+          </button>
+        </form>
+        {launchError && (
+          <div className="text-xs text-error bg-error/10 border border-error/30 rounded-lg px-3 py-2">
+            {launchError}
+          </div>
+        )}
+
         {/* Top Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          <MetricCard label="Total Executions" value={formatNumber(stats.total)} icon={Layers} />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <MetricCard label="Total Runs" value={formatNumber(stats.total)} icon={Layers} />
           <MetricCard
             label="Active Sessions"
             value={health?.active_sessions ?? liveSessions.filter((s) => s.status === "RUNNING").length}
-            hint={health ? `Max ${health.max_concurrent_sessions} concurrent` : undefined}
+            hint={health ? `Up to ${health.max_concurrent_sessions} parallel` : undefined}
             icon={Activity}
             tone="accent"
           />
-          <MetricCard label="Successful Runs" value={formatNumber(stats.passed)} icon={CheckCircle2} tone="success" />
-          <MetricCard label="Failed Runs" value={formatNumber(stats.failed)} icon={AlertCircle} tone="error" />
-          <MetricCard label="Avg Execution Time" value={formatDurationMs(stats.avgLatency)} icon={Clock} />
-          <MetricCard label="Total Token Usage" value={formatNumber(stats.totalTokens)} icon={Coins} />
+          <MetricCard
+            label="Completed"
+            value={formatNumber(stats.passed)}
+            hint={runs.length > 0 ? `${stats.successRate}% success rate` : undefined}
+            icon={CheckCircle2}
+            tone="success"
+          />
+          <MetricCard label="Failed" value={formatNumber(stats.failed)} icon={AlertCircle} tone="error" />
+          <MetricCard label="Avg Duration" value={formatDurationMs(stats.avgLatency)} icon={Clock} />
         </div>
 
         {/* Active Sessions */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-textPrimary">Active Agent Sessions</h2>
-            <span className="text-xs text-textSecondary">Real-time WebSocket sessions</span>
+            <span className="text-xs text-textSecondary">Live tasks in progress</span>
           </div>
           <ActiveSessionsTable sessions={liveSessions} onCancel={cancelSession} />
         </section>
 
-        {/* Execution Activity Chart */}
-        <section className="bg-card border border-border rounded-lg p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-textPrimary">Execution Activity</h2>
-              <p className="text-xs text-textSecondary">Completed vs. failed runs aggregated from backend logs</p>
-            </div>
+        {/* Execution Activity Area Chart */}
+        <section className="surface-card rounded-xl p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-textPrimary">Execution Activity</h2>
+            <p className="text-xs text-textSecondary">Completed vs. failed tasks over time</p>
           </div>
           {activityData.length === 0 ? (
-            <div className="h-44 flex items-center justify-center text-xs text-textSecondary border border-dashed border-border rounded-md">
+            <div className="h-44 flex items-center justify-center text-xs text-textSecondary border border-dashed border-border rounded-lg">
               No execution data recorded yet.
             </div>
           ) : (
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={activityData}>
+                <AreaChart data={activityData}>
+                  <defs>
+                    <linearGradient id="gradSuccess" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="gradFail" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#EF4444" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#EF4444" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                   <XAxis dataKey="date" stroke="var(--text-secondary)" fontSize={11} />
                   <YAxis stroke="var(--text-secondary)" fontSize={11} allowDecimals={false} />
@@ -111,12 +182,13 @@ export const Dashboard: React.FC = () => {
                     contentStyle={{
                       backgroundColor: "var(--bg-card)",
                       borderColor: "var(--border-subtle)",
+                      borderRadius: "8px",
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="completed" name="Success" fill="#22C55E" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="failed" name="Failed" fill="#EF4444" radius={[3, 3, 0, 0]} />
-                </BarChart>
+                  <Area type="monotone" dataKey="completed" name="Completed" stroke="#22C55E" strokeWidth={2} fill="url(#gradSuccess)" />
+                  <Area type="monotone" dataKey="failed" name="Failed" stroke="#EF4444" strokeWidth={2} fill="url(#gradFail)" />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           )}

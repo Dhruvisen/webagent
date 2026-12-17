@@ -4,40 +4,50 @@
 
 :root,
 .dark {
-  --bg-main: #0B0D12;
-  --bg-sidebar: #10131A;
-  --bg-card: #151922;
-  --bg-elevated: #1B202C;
-  --border-subtle: #272D38;
-  --accent-primary: #8B7CFF;
+  --bg-main: #090B10;
+  --bg-sidebar: #0D1017;
+  --bg-card: #121620;
+  --bg-elevated: #181D2A;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-primary: #7C6BFF;
   --status-success: #22C55E;
   --status-warning: #F59E0B;
   --status-error: #EF4444;
-  --text-primary: #F5F7FA;
-  --text-secondary: #9299A8;
+  --text-primary: #F3F5F9;
+  --text-secondary: #8C95A6;
 }
 
 .light {
-  --bg-main: #F7F8FA;
+  --bg-main: #F5F7FA;
   --bg-sidebar: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-elevated: #F1F3F6;
+  --bg-elevated: #EEF1F6;
   --border-subtle: #E2E6EE;
-  --accent-primary: #6D5CE8;
+  --accent-primary: #6352E2;
   --status-success: #16A34A;
   --status-warning: #D97706;
   --status-error: #DC2626;
-  --text-primary: #111827;
-  --text-secondary: #5B6475;
+  --text-primary: #0F172A;
+  --text-secondary: #64748B;
 }
 
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);
   font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Subtle custom scrollbars */
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.03), 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.ambient-header {
+  background-image: radial-gradient(ellipse 70% 50% at 50% -10%, rgba(124, 107, 255, 0.10), transparent);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -47,5 +57,5 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-subtle);
-  border-radius: 3px;
+  border-radius: 9999px;
 }

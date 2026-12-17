@@ -1,20 +1,21 @@
 import React from "react";
-import { Globe, Monitor, Lock } from "lucide-react";
+import { Globe, Monitor, Lock, Sparkles } from "lucide-react";
 import type { LiveSessionState } from "@/types/agent.types";
 
 export const BrowserPreview: React.FC<{ session: LiveSessionState }> = ({ session }) => {
   const isHttps = session.current_url.startsWith("https://");
+  const isRunning = session.status === "RUNNING" || session.status === "STARTING";
 
   return (
-    <div className="flex flex-col h-full bg-card border border-border rounded-lg overflow-hidden">
+    <div className="flex flex-col h-full surface-card rounded-xl overflow-hidden">
       {/* Browser chrome */}
-      <div className="px-3 py-2 border-b border-border bg-elevated/50 flex items-center gap-2.5">
+      <div className="px-3.5 py-2.5 border-b border-border bg-elevated/60 flex items-center gap-3">
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="h-2.5 w-2.5 rounded-full bg-error/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-warning/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-success/60" />
+          <span className="h-2.5 w-2.5 rounded-full bg-error/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-warning/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-success/70" />
         </div>
-        <div className="flex-1 flex items-center gap-2 px-2.5 py-1 rounded bg-bg border border-border min-w-0">
+        <div className="flex-1 flex items-center gap-2 px-3 py-1 rounded-md bg-bg border border-border min-w-0">
           {isHttps ? (
             <Lock className="h-3 w-3 text-success shrink-0" />
           ) : (
@@ -24,34 +25,44 @@ export const BrowserPreview: React.FC<{ session: LiveSessionState }> = ({ sessio
             {session.current_url || "about:blank"}
           </span>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded bg-bg border border-border text-textSecondary shrink-0">
-          {session.headless ? "Headless" : "Visible Window"}
+        <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-bg border border-border text-textSecondary shrink-0">
+          {session.headless ? "Background" : "Visible"}
         </span>
       </div>
 
       {/* Preview body */}
-      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-bg/50">
-        <div className="h-12 w-12 rounded-xl bg-card border border-border flex items-center justify-center mb-3 text-textSecondary">
+      <div className="flex-1 flex flex-col items-center justify-center p-6 text-center bg-bg/40 relative overflow-hidden">
+        <div
+          className={`h-14 w-14 rounded-2xl border flex items-center justify-center mb-4 transition-all ${
+            isRunning
+              ? "bg-accent/15 border-accent/40 text-accent shadow-[0_0_24px_rgba(124,107,255,0.2)]"
+              : "bg-card border-border text-textSecondary"
+          }`}
+        >
           <Monitor className="h-6 w-6" />
         </div>
-        <h3 className="text-sm font-medium text-textPrimary mb-1">
-          Live Browser Preview Not Connected
+        <h3 className="text-sm font-semibold text-textPrimary mb-1">
+          {isRunning ? "Agent Navigating Browser" : "Browser Activity Summary"}
         </h3>
-        <p className="text-xs text-textSecondary max-w-md mb-4">
+        <p className="text-xs text-textSecondary max-w-md mb-5 leading-relaxed">
           {session.headless
-            ? "This session is running in headless Chromium. The backend streams structured URL, tool, and step telemetry over WebSockets without screenshot frames."
-            : "This session is running in a visible Chromium window on the host machine. The backend streams structured URL, tool, and step telemetry here."}
+            ? "Running silently in the background. Live URL, step, and tool updates stream here in real time."
+            : "Running in a visible Chrome window on your machine. Live URL, step, and tool updates stream here in real time."}
         </p>
-        <div className="w-full max-w-md border border-border rounded-md bg-card p-3 text-left space-y-1.5 text-xs">
-          <div className="flex justify-between">
-            <span className="text-textSecondary">Current Activity</span>
-            <span className="text-textPrimary font-medium truncate max-w-[240px]">
+
+        <div className="w-full max-w-md surface-card rounded-xl p-3.5 text-left space-y-2.5 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-textSecondary flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-accent" />
+              Current Action
+            </span>
+            <span className="text-textPrimary font-medium truncate max-w-[230px]">
               {session.progress_message || "Idle"}
             </span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-textSecondary">Active URL</span>
-            <span className="font-mono text-[11px] text-accent truncate max-w-[240px]">
+          <div className="flex items-center justify-between gap-3 pt-2 border-t border-border">
+            <span className="text-textSecondary">Current Page</span>
+            <span className="font-mono text-[11px] text-accent truncate max-w-[230px]">
               {session.current_url || "about:blank"}
             </span>
           </div>

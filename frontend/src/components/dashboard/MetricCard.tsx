@@ -9,11 +9,11 @@ interface MetricCardProps {
   tone?: "default" | "success" | "error" | "accent";
 }
 
-const TONE_MAP = {
-  default: "text-textSecondary",
-  success: "text-success",
-  error: "text-error",
-  accent: "text-accent",
+const ICON_TONE = {
+  default: "bg-elevated text-textSecondary border-border",
+  success: "bg-success/10 text-success border-success/25",
+  error: "bg-error/10 text-error border-error/25",
+  accent: "bg-accent/15 text-accent border-accent/30",
 };
 
 export const MetricCard: React.FC<MetricCardProps> = ({
@@ -23,12 +23,18 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   icon: Icon,
   tone = "default",
 }) => (
-  <div className="bg-card border border-border rounded-lg p-4 flex flex-col justify-between gap-2">
+  <div className="surface-card rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-white/15 transition-colors">
     <div className="flex items-center justify-between">
       <span className="text-xs font-medium text-textSecondary">{label}</span>
-      <Icon className={`h-4 w-4 ${TONE_MAP[tone]}`} />
+      <div className={`h-7 w-7 rounded-lg border flex items-center justify-center ${ICON_TONE[tone]}`}>
+        <Icon className="h-3.5 w-3.5" />
+      </div>
     </div>
-    <div className="text-xl font-semibold tracking-tight text-textPrimary font-mono">{value}</div>
-    {hint && <div className="text-[11px] text-textSecondary truncate">{hint}</div>}
+    <div>
+      <div className="text-2xl font-semibold tracking-tight text-textPrimary tabular-nums">
+        {value}
+      </div>
+      {hint && <div className="text-[11px] text-textSecondary mt-0.5 truncate">{hint}</div>}
+    </div>
   </div>
 );
